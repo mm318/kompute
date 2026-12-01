@@ -30,7 +30,7 @@ pub fn build(b: *std.Build) void {
         .root = fmt_dep.path("src"),
         .files = src,
     });
-    if (optimize == .Debug or optimize == .ReleaseSafe)
+    if (optimize == .debug or optimize == .safe)
         lib.bundle_compiler_rt = true
     else
         lib.root_module.strip = true;
@@ -230,9 +230,7 @@ fn buildTest(b: *std.Build, info: BuildInfo) void {
 
     const run_cmd = b.addRunArtifact(test_exe);
     run_cmd.step.dependOn(b.getInstallStep());
-    if (b.args) |args| {
-        run_cmd.addArgs(args);
-    }
+    run_cmd.addPassthruArgs();
 
     const run_step = b.step(
         b.fmt("{s}", .{info.filename()}),
@@ -253,7 +251,7 @@ const test_src: []const []const u8 = &.{
 
 const BuildInfo = struct {
     lib: *std.Build.Step.Compile,
-    optimize: std.builtin.OptimizeMode,
+    optimize: std.builtin.Optimize,
     target: std.Build.ResolvedTarget,
     path: []const u8,
     dep: ?*std.Build.Dependency = null,

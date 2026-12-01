@@ -310,12 +310,13 @@ You can also access the <a href="https://github.com/KomputeProject/kompute/tree/
 
 ## C++ Build Overview
 
-The build system provided uses `zig`, which allows for cross platform builds.
+The build system requires Zig 0.17.1, Slang's `slangc` shader compiler on `PATH`,
+and Vulkan development headers and loader.
 
 You can start a build with the following command:
 
 ```
-zig build -Doptimize=ReleaseSafe
+zig build -Doptimize=safe
 ```
 
 ## Kompute Development

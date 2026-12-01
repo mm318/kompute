@@ -12,7 +12,7 @@ Key features of {fmt}:
 
 ## Requirements
 
-- [zig](https://ziglang.org/download) v0.14.0 or master
+- [zig](https://ziglang.org/download) v0.17.1
 
 ## How to build
 

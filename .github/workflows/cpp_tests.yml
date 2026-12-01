@@ -7,7 +7,7 @@ on:
     branches: [ master ]
 
 env:
-  ZIG_VERSION: 0.15.2
+  ZIG_VERSION: 0.17.1
   SLANG_VERSION: 2025.23.1
 
 jobs:
@@ -16,9 +16,9 @@ jobs:
       matrix:
         include:
           # - target: 'native'
-          #   optimizaton: 'Debug'
+          #   optimizaton: 'debug'
           - target: 'native'
-            optimizaton: 'ReleaseSafe'
+            optimizaton: 'safe'
 
     runs-on: ubuntu-24.04
 

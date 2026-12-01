@@ -2,7 +2,7 @@
     .name = .kompute,
     .version = "0.9.0",
 
-    .minimum_zig_version = "0.15.2",
+    .minimum_zig_version = "0.17.1",
 
     .dependencies = .{
         .fmt = .{

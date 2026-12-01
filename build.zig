@@ -17,7 +17,7 @@ pub const LogLevel = enum {
     critical,
     off,
 
-    pub fn parse(log_level_str: []const u8, optimize: std.builtin.OptimizeMode) LogLevel {
+    pub fn parse(log_level_str: []const u8, optimize: std.builtin.Optimize) LogLevel {
         if (std.ascii.eqlIgnoreCase(log_level_str, "trace")) {
             return .trace;
         } else if (std.ascii.eqlIgnoreCase(log_level_str, "debug")) {
@@ -37,7 +37,7 @@ pub const LogLevel = enum {
                 std.log.err("Unknown log level '{s}', falling back to Default", .{log_level_str});
             }
             return switch (optimize) {
-                .Debug => .debug,
+                .debug => .debug,
                 else => .info,
             };
         }
@@ -60,7 +60,7 @@ pub const LogLevel = enum {
 fn makeCxxModule(
     b: *std.Build,
     target: std.Build.ResolvedTarget,
-    optimize: std.builtin.OptimizeMode,
+    optimize: std.builtin.Optimize,
     srcs: []const []const u8,
     log_level: LogLevel,
     flags: []const []const u8,
@@ -140,8 +140,8 @@ pub fn build(b: *std.Build) void {
     });
     kompute.installLibraryHeaders(kp_logger);
     kompute.installHeadersDirectory(b.path("src/include"), "", .{ .include_extensions = null });
-    kompute.installHeader(op_mult_header, op_mult_header.basename(b, null));
-    kompute.installHeader(logistic_reg_header, logistic_reg_header.basename(b, null));
+    kompute.installHeader(op_mult_header, "ShaderOpMult.h");
+    kompute.installHeader(logistic_reg_header, "ShaderLogisticRegression.h");
     b.installArtifact(kompute);
 
     addTests(b, target, optimize, kompute, log_level);
@@ -151,7 +151,7 @@ pub fn build(b: *std.Build) void {
 fn addTests(
     b: *std.Build,
     target: std.Build.ResolvedTarget,
-    optimize: std.builtin.OptimizeMode,
+    optimize: std.builtin.Optimize,
     kompute: *std.Build.Step.Compile,
     log_level: LogLevel,
 ) void {
@@ -215,7 +215,7 @@ fn addTests(
 fn addBenchmarks(
     b: *std.Build,
     target: std.Build.ResolvedTarget,
-    optimize: std.builtin.OptimizeMode,
+    optimize: std.builtin.Optimize,
     kompute: *std.Build.Step.Compile,
     log_level: LogLevel,
 ) void {
