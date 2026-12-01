@@ -158,13 +158,13 @@ Sequence::evalAwait(uint64_t waitFor)
     vk::Result result =
       this->mDevice->waitForFences(1, &this->mFence, VK_TRUE, waitFor);
 
-    this->mIsRunning = false;
-
     if (result == vk::Result::eTimeout) {
         KP_LOG_WARN("Kompute Sequence evalAwait reached timeout of {}",
                     waitFor);
         return shared_from_this();
     }
+
+    this->mIsRunning = false;
 
     for (size_t i = 0; i < this->mOperations.size(); i++) {
         this->mOperations[i]->postEval(*this->mCommandBuffer);

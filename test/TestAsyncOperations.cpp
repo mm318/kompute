@@ -31,9 +31,10 @@ TEST(TestAsyncOperations, TestManagerParallelExecution)
         }
     }
 
-    ASSERT_GE(computeQueueFamilyIndices.size(), numParallel)
-      << "Test requires at least " << numParallel
-      << " compute queue families";
+    if (computeQueueFamilyIndices.size() < numParallel) {
+        GTEST_SKIP() << "Device exposes " << computeQueueFamilyIndices.size()
+                     << " compute queue families; this test requires two";
+    }
 
     std::string shader(R"(
         #version 450
@@ -269,9 +270,17 @@ TEST(TestAsyncOperations, TestManagerAsyncExecutionTimeout)
       std::chrono::duration_cast<std::chrono::microseconds>(endSync - startSync)
         .count();
 
-    // The time should several orders of magnitude smaller (in this 100k instead
-    // of 1m ns)
+    // Polling should return promptly and preserve the pending submissions.
     EXPECT_LT(duration, 100000);
+    EXPECT_TRUE(sq1->isRunning());
+    EXPECT_TRUE(sq2->isRunning());
+
+    // Complete both dispatches before re-recording a command buffer for
+    // readback.
+    sq1->evalAwait();
+    sq2->evalAwait();
+    EXPECT_FALSE(sq1->isRunning());
+    EXPECT_FALSE(sq2->isRunning());
 
     sq1->evalAsync<kp::OpSyncLocal>({ tensorA, tensorB });
     sq1->evalAwait();

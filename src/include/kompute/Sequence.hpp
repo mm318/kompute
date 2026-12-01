@@ -211,7 +211,10 @@ class Sequence : public std::enable_shared_from_this<Sequence>
      * Eval Await waits for the fence to finish processing and then once it
      * finishes, it runs the postEval of all operations.
      *
-     * @param waitFor Number of milliseconds to wait before timing out.
+     * A timeout leaves the sequence running; call evalAwait() again to finish
+     * waiting before reusing the sequence.
+     *
+     * @param waitFor Number of nanoseconds to wait before timing out.
      * @return shared_ptr<Sequence> of the Sequence class itself
      */
     std::shared_ptr<Sequence> evalAwait(uint64_t waitFor = UINT64_MAX);
