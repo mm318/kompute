@@ -1,5 +1,70 @@
 # Changelog
 
+## Local Zig fork: 0.9.0+dcf1e5cfdb71
+
+Based on [upstream commit dcf1e5cfdb71](https://github.com/KomputeProject/kompute/commit/dcf1e5cfdb71d72c23dbd50815811ba0f79f82f3),
+82 commits after [v0.9.0](https://github.com/KomputeProject/kompute/releases/tag/v0.9.0).
+See [upstream provenance](README.md#upstream-provenance) for the baseline and
+downstream build, shader, and async changes. The upstream release history below
+retains its original release numbers.
+
+## [v0.9.0](https://github.com/KomputeProject/kompute/tree/v0.9.0) (2024-01-20)
+
+[Full Changelog](https://github.com/KomputeProject/kompute/compare/v0.8.1...v0.9.0)
+
+Imported from the [upstream v0.9.0 release notes](https://github.com/KomputeProject/kompute/releases/tag/v0.9.0);
+upstream's checked-in `CHANGELOG.md` stops at v0.8.1.
+
+**Closed issues:**
+
+- State of the Project [\#344](https://github.com/KomputeProject/kompute/issues/344)
+- Does it support Mali GPU? Like rk35xx series board? [\#330](https://github.com/KomputeProject/kompute/issues/330)
+- After compilation, only the library file has no header file [\#324](https://github.com/KomputeProject/kompute/issues/324)
+- windows building error [\#321](https://github.com/KomputeProject/kompute/issues/321)
+- How can I know to which extent a particular GPU is supported? [\#319](https://github.com/KomputeProject/kompute/issues/319)
+- windows building error [\#318](https://github.com/KomputeProject/kompute/issues/318)
+- Array multiplication example code needs to be updated everytime kompute have a build issue. [\#313](https://github.com/KomputeProject/kompute/issues/313)
+- gcc12 build fails because std:shared\_ptr requires explicit declation of \<memory\> [\#310](https://github.com/KomputeProject/kompute/issues/310)
+- Android sample is not compiling [\#305](https://github.com/KomputeProject/kompute/issues/305)
+- read/write operations from disk from GPU/device arrays ? [\#299](https://github.com/KomputeProject/kompute/issues/299)
+- memory sanitizer reports errors for simple example [\#298](https://github.com/KomputeProject/kompute/issues/298)
+- Build failure: static assertion failed: Cannot format an argument. To make type T formattable provide a formatter\<T\> specialization: https://fmt.dev/latest/api.html\#udt [\#282](https://github.com/KomputeProject/kompute/issues/282)
+- Build cleanly without warnings [\#278](https://github.com/KomputeProject/kompute/issues/278)
+- Upgrade to version 1.3 of Vulkan [\#265](https://github.com/KomputeProject/kompute/issues/265)
+
+**Merged pull requests:**
+
+- Readded missing codecov cmake targets [\#345](https://github.com/KomputeProject/kompute/pull/345) ([axsaucedo](https://github.com/axsaucedo))
+- Fix example build [\#340](https://github.com/KomputeProject/kompute/pull/340) ([ToKiNoBug](https://github.com/ToKiNoBug))
+- Fix find\_package, enable CPack and support clang-cl [\#338](https://github.com/KomputeProject/kompute/pull/338) ([ToKiNoBug](https://github.com/ToKiNoBug))
+- Fix cmake install2 \(with sign off\) [\#337](https://github.com/KomputeProject/kompute/pull/337) ([ToKiNoBug](https://github.com/ToKiNoBug))
+- \[performance bug\] Fix Sequence::clear\(\) [\#328](https://github.com/KomputeProject/kompute/pull/328) ([Crydsch](https://github.com/Crydsch))
+- Fix vulkan version parsing [\#325](https://github.com/KomputeProject/kompute/pull/325) ([Crydsch](https://github.com/Crydsch))
+- Adding storage tensor functionality with tests [\#316](https://github.com/KomputeProject/kompute/pull/316) ([axsaucedo](https://github.com/axsaucedo))
+- Logging fixes for spdlog [\#315](https://github.com/KomputeProject/kompute/pull/315) ([axsaucedo](https://github.com/axsaucedo))
+- Adding CI setup to ensure examples are tested automatically [\#314](https://github.com/KomputeProject/kompute/pull/314) ([axsaucedo](https://github.com/axsaucedo))
+- Updating default headers to Vulkan v1.3.231 [\#312](https://github.com/KomputeProject/kompute/pull/312) ([axsaucedo](https://github.com/axsaucedo))
+- Fixed build error on gcc 12 [\#311](https://github.com/KomputeProject/kompute/pull/311) ([hungrymonkey](https://github.com/hungrymonkey))
+- Upgrading to Vulkan 1.3 [\#309](https://github.com/KomputeProject/kompute/pull/309) ([axsaucedo](https://github.com/axsaucedo))
+- Updated the fetch\_content git repo and commit hash [\#307](https://github.com/KomputeProject/kompute/pull/307) ([COM8](https://github.com/COM8))
+- Fixes two mistakes in comments and removes one unused vk::MappedMemoryRange [\#301](https://github.com/KomputeProject/kompute/pull/301) ([MiroPalmu](https://github.com/MiroPalmu))
+- Added an option to get the current vk instance [\#292](https://github.com/KomputeProject/kompute/pull/292) ([COM8](https://github.com/COM8))
+- fix\(CMakeLists.txt\): typo [\#291](https://github.com/KomputeProject/kompute/pull/291) ([tpoisonooo](https://github.com/tpoisonooo))
+- Fixed compiler warnings [\#289](https://github.com/KomputeProject/kompute/pull/289) ([COM8](https://github.com/COM8))
+- Refactor build system [\#287](https://github.com/KomputeProject/kompute/pull/287) ([COM8](https://github.com/COM8))
+- Added .clang-format file and formatted everything [\#286](https://github.com/KomputeProject/kompute/pull/286) ([COM8](https://github.com/COM8))
+- Enum class fix for fmt 8.x [\#285](https://github.com/KomputeProject/kompute/pull/285) ([COM8](https://github.com/COM8))
+- Fixed Vulkan deprecation warning [\#284](https://github.com/KomputeProject/kompute/pull/284) ([COM8](https://github.com/COM8))
+- Removed '\#pragma once' from cpp files [\#283](https://github.com/KomputeProject/kompute/pull/283) ([COM8](https://github.com/COM8))
+
+**New contributors:**
+
+- @COM8 made their first contribution in https://github.com/KomputeProject/kompute/pull/284
+- @MiroPalmu made their first contribution in https://github.com/KomputeProject/kompute/pull/301
+- @hungrymonkey made their first contribution in https://github.com/KomputeProject/kompute/pull/311
+- @Crydsch made their first contribution in https://github.com/KomputeProject/kompute/pull/325
+- @ToKiNoBug made their first contribution in https://github.com/KomputeProject/kompute/pull/337
+
 ## [v0.8.1](https://github.com/KomputeProject/kompute/tree/v0.8.1)
 
 [Full Changelog](https://github.com/KomputeProject/kompute/compare/v0.8.0...v0.8.1)

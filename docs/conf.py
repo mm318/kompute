@@ -27,7 +27,9 @@ html_title = "Kompute Documentation (Python & C++)"
 author = 'Alejandro Saucedo'
 
 # The full version, including alpha/beta/rc tags
-release = '0.9.0'
+with open(os.path.join(os.path.dirname(__file__), '..', 'VERSION'), encoding='utf-8') as version_file:
+    release = version_file.read().strip()
+version = release.split('+', 1)[0]
 
 
 # -- General configuration ---------------------------------------------------
