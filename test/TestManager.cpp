@@ -122,3 +122,50 @@ TEST(TestManager, TestClearDestroy)
 
     mgr.destroy();
 }
+
+TEST(TestManager, TestShaderFloat64Query)
+{
+    kp::Manager mgr;
+    const bool supported =
+      mgr.listDevices()[0].getFeatures().shaderFloat64 == VK_TRUE;
+    EXPECT_EQ(mgr.supportsShaderFloat64(), supported);
+}
+
+TEST(TestManager, TestShaderFloat64ExternalDevice)
+{
+    kp::Manager owner;
+    std::shared_ptr<vk::PhysicalDevice> physicalDevice =
+      std::make_shared<vk::PhysicalDevice>(owner.listDevices()[0]);
+
+    std::vector<vk::QueueFamilyProperties> families =
+      physicalDevice->getQueueFamilyProperties();
+    uint32_t computeFamily = 0;
+    while (
+      computeFamily < families.size() &&
+      !(families[computeFamily].queueFlags & vk::QueueFlagBits::eCompute)) {
+        computeFamily++;
+    }
+    ASSERT_LT(computeFamily, families.size());
+
+    // A device created without enabling shaderFloat64
+    float priority = 1.0f;
+    vk::DeviceQueueCreateInfo queueCreateInfo(
+      vk::DeviceQueueCreateFlags(), computeFamily, 1, &priority);
+    vk::DeviceCreateInfo deviceCreateInfo(
+      vk::DeviceCreateFlags(), 1, &queueCreateInfo);
+    std::shared_ptr<vk::Device> device = std::make_shared<vk::Device>();
+    ASSERT_EQ(
+      physicalDevice->createDevice(&deviceCreateInfo, nullptr, device.get()),
+      vk::Result::eSuccess);
+
+    {
+        kp::Manager external(owner.getVkInstance(), physicalDevice, device);
+        EXPECT_FALSE(external.supportsShaderFloat64());
+
+        kp::Manager declared(
+          owner.getVkInstance(), physicalDevice, device, true);
+        EXPECT_TRUE(declared.supportsShaderFloat64());
+    }
+
+    device->destroy();
+}

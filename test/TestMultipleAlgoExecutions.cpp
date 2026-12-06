@@ -271,3 +271,69 @@ TEST(TestMultipleAlgoExecutions, TestAlgorithmUtilFunctions)
     EXPECT_EQ(algorithm->getPushConstants<float>(), pushConsts);
     EXPECT_EQ(algorithm->getSpecializationConstants<float>(), specConsts);
 }
+
+TEST(TestMultipleAlgoExecutions, ChainedDispatchHostVisibleReadback)
+{
+    // Dependent dispatches on host-visible tensors, read on the host without
+    // OpMemoryBarrier or OpSyncLocal, across repeated submissions. The second
+    // dispatch reads in reverse order, so its first workgroups depend on the
+    // last workgroups of the first dispatch.
+    constexpr uint32_t size = 1 << 16;
+    constexpr uint32_t localSize = 64;
+
+    kp::Manager mgr;
+
+    std::vector<float> initialA(size);
+    for (uint32_t i = 0; i < size; i++) {
+        initialA[i] = static_cast<float>(i);
+    }
+    std::shared_ptr<kp::TensorT<float>> tensorA =
+      mgr.tensor(initialA, kp::Memory::MemoryTypes::eDeviceAndHost);
+    std::shared_ptr<kp::TensorT<float>> tensorB = mgr.tensor(
+      std::vector<float>(size, 0.0f), kp::Memory::MemoryTypes::eDeviceAndHost);
+
+    std::string incrementShader(R"(
+      #version 450
+      layout (local_size_x = 64) in;
+      layout(set = 0, binding = 0) buffer a { float pa[]; };
+      void main() {
+          uint index = gl_GlobalInvocationID.x;
+          pa[index] = pa[index] + 1.0;
+      })");
+    std::string doubleShader(R"(
+      #version 450
+      layout (local_size_x = 64) in;
+      layout(set = 0, binding = 0) buffer a { float pa[]; };
+      layout(set = 0, binding = 1) buffer b { float pb[]; };
+      void main() {
+          uint index = gl_GlobalInvocationID.x;
+          pb[index] = 2.0 * pa[gl_NumWorkGroups.x * 64 - 1 - index];
+      })");
+
+    kp::Workgroup workgroup({ size / localSize, 1, 1 });
+    std::shared_ptr<kp::Algorithm> increment =
+      mgr.algorithm({ tensorA }, compileSource(incrementShader), workgroup);
+    std::shared_ptr<kp::Algorithm> twice = mgr.algorithm(
+      { tensorA, tensorB }, compileSource(doubleShader), workgroup);
+
+    std::shared_ptr<kp::Sequence> sq = mgr.sequence()
+                                         ->record<kp::OpAlgoDispatch>(increment)
+                                         ->record<kp::OpAlgoDispatch>(twice);
+
+    for (uint32_t pass = 1; pass <= 8; pass++) {
+        sq->eval();
+
+        const std::vector<float> a = tensorA->vector();
+        const std::vector<float> b = tensorB->vector();
+        uint32_t mismatches = 0;
+        for (uint32_t i = 0; i < size; i++) {
+            const float expectedA = static_cast<float>(i + pass);
+            const float expectedB =
+              2.0f * static_cast<float>(size - 1 - i + pass);
+            if (a[i] != expectedA || b[i] != expectedB) {
+                mismatches++;
+            }
+        }
+        EXPECT_EQ(mismatches, 0u) << "pass " << pass;
+    }
+}

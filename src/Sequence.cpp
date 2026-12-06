@@ -76,6 +76,20 @@ Sequence::end()
         return;
     } else {
         KP_LOG_INFO("Kompute Sequence command recording END");
+
+        // Make every write recorded in this command buffer available to the
+        // host, so host-visible memory can be read once the submission's
+        // fence has been waited on, even without an OpSyncLocal.
+        vk::MemoryBarrier hostReadBarrier(vk::AccessFlagBits::eMemoryWrite,
+                                          vk::AccessFlagBits::eHostRead);
+        this->mCommandBuffer->pipelineBarrier(
+          vk::PipelineStageFlagBits::eAllCommands,
+          vk::PipelineStageFlagBits::eHost,
+          {},
+          hostReadBarrier,
+          {},
+          {});
+
         this->mCommandBuffer->end();
         this->mRecording = false;
     }

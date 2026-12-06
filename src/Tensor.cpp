@@ -406,15 +406,37 @@ Tensor::allocateBindMemory(std::shared_ptr<vk::Buffer> buffer,
     vk::MemoryRequirements memoryRequirements =
       this->mDevice->getBufferMemoryRequirements(*buffer);
 
+    // Keep the first compatible type as the fallback. For host-visible
+    // buffers (eHost tensors and staging buffers) prefer a host-cached type,
+    // which makes bulk host reads much faster, but skip the AMD device-uncached
+    // types, which slow down device access. Device-local host-visible types
+    // often have no cached variant (e.g. RADV on APUs); then the first
+    // compatible type is kept.
+    const bool preferHostCached = static_cast<bool>(
+      memoryPropertyFlags & vk::MemoryPropertyFlagBits::eHostVisible);
+    const vk::MemoryPropertyFlags deviceUncachedAMD =
+      vk::MemoryPropertyFlagBits::eDeviceCoherentAMD |
+      vk::MemoryPropertyFlagBits::eDeviceUncachedAMD;
+
     uint32_t memoryTypeIndex = -1;
     bool memoryTypeIndexFound = false;
     for (uint32_t i = 0; i < memoryProperties.memoryTypeCount; i++) {
         if (memoryRequirements.memoryTypeBits & (1 << i)) {
-            if (((memoryProperties.memoryTypes[i]).propertyFlags &
-                 memoryPropertyFlags) == memoryPropertyFlags) {
-                memoryTypeIndex = i;
-                memoryTypeIndexFound = true;
-                break;
+            const vk::MemoryPropertyFlags typeFlags =
+              memoryProperties.memoryTypes[i].propertyFlags;
+            if ((typeFlags & memoryPropertyFlags) == memoryPropertyFlags) {
+                if (!memoryTypeIndexFound) {
+                    memoryTypeIndex = i;
+                    memoryTypeIndexFound = true;
+                }
+                if (!preferHostCached) {
+                    break;
+                }
+                if ((typeFlags & vk::MemoryPropertyFlagBits::eHostCached) &&
+                    !(typeFlags & deviceUncachedAMD)) {
+                    memoryTypeIndex = i;
+                    break;
+                }
             }
         }
     }

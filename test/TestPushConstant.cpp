@@ -360,6 +360,10 @@ TEST(TestPushConstants, TestConstantsDouble)
         {
             kp::Manager mgr;
 
+            if (!mgr.supportsShaderFloat64()) {
+                GTEST_SKIP() << "Device does not support shaderFloat64";
+            }
+
             std::shared_ptr<kp::TensorT<double>> tensor =
               mgr.tensorT<double>({ 0, 0, 0 });
 

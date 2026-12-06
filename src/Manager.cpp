@@ -67,13 +67,15 @@ Manager::Manager(uint32_t physicalDeviceIndex,
 
 Manager::Manager(std::shared_ptr<vk::Instance> instance,
                  std::shared_ptr<vk::PhysicalDevice> physicalDevice,
-                 std::shared_ptr<vk::Device> device)
+                 std::shared_ptr<vk::Device> device,
+                 bool shaderFloat64Enabled)
 {
     this->mManageResources = false;
 
     this->mInstance = instance;
     this->mPhysicalDevice = physicalDevice;
     this->mDevice = device;
+    this->mShaderFloat64Enabled = shaderFloat64Enabled;
 
 // Make sure the logger is setup
 #if !KOMPUTE_OPT_LOG_LEVEL_DISABLED
@@ -446,17 +448,21 @@ Manager::createDevice(const std::vector<uint32_t>& familyQueueIndices,
                      fmt::join(validExtensions, ", "));
     }
 
+    vk::PhysicalDeviceFeatures features{};
+    features.shaderFloat64 = physicalDevice.getFeatures().shaderFloat64;
     vk::DeviceCreateInfo deviceCreateInfo(vk::DeviceCreateFlags(),
                                           deviceQueueCreateInfos.size(),
                                           deviceQueueCreateInfos.data(),
                                           {},
                                           {},
                                           validExtensions.size(),
-                                          validExtensions.data());
+                                          validExtensions.data(),
+                                          &features);
 
     this->mDevice = std::make_shared<vk::Device>();
     physicalDevice.createDevice(
       &deviceCreateInfo, nullptr, this->mDevice.get());
+    this->mShaderFloat64Enabled = features.shaderFloat64 == VK_TRUE;
     KP_LOG_DEBUG("Kompute Manager device created");
 
     for (const uint32_t& familyQueueIndex : this->mComputeQueueFamilyIndices) {
@@ -497,6 +503,12 @@ vk::PhysicalDeviceProperties
 Manager::getDeviceProperties() const
 {
     return this->mPhysicalDevice->getProperties();
+}
+
+bool
+Manager::supportsShaderFloat64() const
+{
+    return this->mShaderFloat64Enabled;
 }
 
 std::vector<vk::PhysicalDevice>

@@ -44,12 +44,13 @@ class Manager
      * @param instance Vulkan compute instance to base this application
      * @param physicalDevice Vulkan physical device to use for application
      * @param device Vulkan logical device to use for all base resources
-     * @param physicalDeviceIndex Index for vulkan physical device used
+     * @param shaderFloat64Enabled Whether the shaderFloat64 feature was enabled
+     * when the device was created; reported by supportsShaderFloat64()
      */
     Manager(std::shared_ptr<vk::Instance> instance,
             std::shared_ptr<vk::PhysicalDevice> physicalDevice,
-            std::shared_ptr<vk::Device> device);
-
+            std::shared_ptr<vk::Device> device,
+            bool shaderFloat64Enabled = false);
 
     /**
      * @brief Make Manager uncopyable
@@ -516,6 +517,16 @@ class Manager
     vk::PhysicalDeviceProperties getDeviceProperties() const;
 
     /**
+     * Whether double precision shaders can be used, i.e. the shaderFloat64
+     * feature is enabled on the logical device.
+     *
+     * @return true when the device was created by this manager on hardware
+     * that supports shaderFloat64, or when an externally created device was
+     * declared to have it enabled.
+     **/
+    bool supportsShaderFloat64() const;
+
+    /**
      * List the devices available in the current vulkan instance.
      *
      * @return vector of physical devices containing their respective properties
@@ -537,6 +548,7 @@ class Manager
     std::shared_ptr<vk::PhysicalDevice> mPhysicalDevice = nullptr;
     std::shared_ptr<vk::Device> mDevice = nullptr;
     bool mFreeDevice = false;
+    bool mShaderFloat64Enabled = false;
 
     // -------------- ALWAYS OWNED RESOURCES
     std::vector<std::weak_ptr<Memory>> mManagedMemObjects;

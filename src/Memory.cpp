@@ -203,9 +203,10 @@ Memory::unmapRawData()
         return;
     }
 
-    vk::DeviceSize size = this->memorySize();
-    vk::MappedMemoryRange mappedRange(*hostVisibleMemory, 0, size);
-    this->mDevice->flushMappedMemoryRanges(1, &mappedRange);
+    // Mapped memory is always allocated host-coherent (see
+    // getPrimaryMemoryPropertyFlags and getStagingMemoryPropertyFlags), so host
+    // writes need no flush. A flush here would also be invalid: destroy() has
+    // already set the size to 0 by the time it unmaps.
     this->mDevice->unmapMemory(*hostVisibleMemory);
 
     this->mUnmapMemory = false;
